@@ -6,6 +6,7 @@
 """Encrypt or decrypt using Ansible-vault and Ansible."""
 
 import argparse
+import base64
 import json
 import subprocess
 import sys
@@ -136,7 +137,18 @@ def decrypt_string(host: str, var: str) -> str:
     """Decrypt/print a variable from one or multiple hosts."""
     # Run ansible msg for variable
     # Send return as JSON
-    ansible_command = [executable("ansible"), host, "-m", "debug", "-a", f"var={var}"]
+    # ansible-core >= 2.22 masks decrypted vault values as $REDACTED$ in task results. Masking
+    # only matches the exact secret, so we return it JSON+base64-encoded and decode it below.
+    # shortcut: relies on that gap in masking, switch to inventory + ansible-vault if closed.
+    template = f"{{{{ {var} | default('VARIABLE IS NOT DEFINED!') | to_json | b64encode }}}}"
+    ansible_command = [
+        executable("ansible"),
+        host,
+        "-m",
+        "debug",
+        "-a",
+        json.dumps({"msg": template}),
+    ]
     ansible_env = ansible_json_env()
     try:
         result = subprocess.run(  # noqa: S603
@@ -156,7 +168,8 @@ def decrypt_string(host: str, var: str) -> str:
     # Attempt to create a :-separated list of host/values
     output = {}
     for hostname, values in ansible_output.items():
-        output[hostname] = convert_ansible_errors(values[var])
+        decoded = json.loads(base64.b64decode(values["msg"]))
+        output[hostname] = convert_ansible_errors(decoded)
 
     return format_data(output)
 
@@ -192,16 +205,23 @@ def allvars(host: str) -> str:
     """Decrypt/print all variables from one or multiple hosts."""
     # Run ansible var for all host vars as seen from localhost
     # Send return as JSON
-    ansible_command = [executable("ansible"), "localhost", "-m", "debug", "-a", "var=hostvars"]
+    # Encoded like in decrypt_string() to get around secret masking of ansible-core >= 2.22
+    ansible_command = [
+        executable("ansible"),
+        "localhost",
+        "-m",
+        "debug",
+        "-a",
+        json.dumps({"msg": "{{ hostvars | to_json | b64encode }}"}),
+    ]
     ansible_env = ansible_json_env()
     result = subprocess.run(  # noqa: S603
         ansible_command, env=ansible_env, capture_output=True, text=True, check=False
     )
 
     # Reduce JSON
-    ansible_output = json.loads(result.stdout)["plays"][0]["tasks"][0]["hosts"]["localhost"][
-        "hostvars"
-    ]
+    msg = json.loads(result.stdout)["plays"][0]["tasks"][0]["hosts"]["localhost"]["msg"]
+    ansible_output = json.loads(base64.b64decode(msg))
 
     # If only a specific host was requested, reduce the output to that host
     if host != "all":

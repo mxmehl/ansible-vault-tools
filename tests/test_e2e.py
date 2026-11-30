@@ -17,6 +17,7 @@ The same fixture can be driven by hand to verify a system-wide install; see
 Skipped automatically if ``gpg``, ``ansible`` or ``ansible-vault`` are missing.
 """
 
+import json
 import logging
 import shutil
 import subprocess
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from ansible_vault_tools.main import decrypt_string
+from ansible_vault_tools.main import allvars, decrypt_string
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +75,13 @@ def test_decrypt_string_roundtrip(prepared_fixture: Path, monkeypatch: pytest.Mo
     result = decrypt_string("testhost", SECRET_VAR)
     logger.info("decrypt_string returned %d chars, matches=%s", len(result), result == SECRET_VALUE)
     assert result == SECRET_VALUE
+
+
+def test_allvars_decrypts_secret(prepared_fixture: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """allvars() must also return decrypted (not masked) vault values."""
+    monkeypatch.chdir(prepared_fixture)
+
+    assert json.loads(allvars("testhost"))[SECRET_VAR] == SECRET_VALUE
 
 
 # Sentinel env var the dynamic inventory below requires. Mimics openrail's
