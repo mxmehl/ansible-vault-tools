@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/mxmehl/ansible-vault-tools/compare/v0.3.0...v0.3.1) (2026-12-05)
+
+
+### ⚙️ Chores
+
+* **deps:** update astral-sh/setup-uv action to v10.4.1 ([#101](https://github.com/mxmehl/ansible-vault-tools/issues/101)) ([f0dca47](https://github.com/mxmehl/ansible-vault-tools/commit/f0dca4780a7f6502cf4cb543b417fd3fce3a9945))
+
 ## [0.3.0](https://github.com/mxmehl/ansible-vault-tools/compare/v0.2.7...v0.3.0) (2026-11-30)
 
 
