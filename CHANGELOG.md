@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.1](https://github.com/mxmehl/ansible-vault-tools/compare/v0.3.0...v0.3.1) (2026-12-12)
+
+
+### ⚙️ Chores
+
+* **deps:** lock file maintenance ([#104](https://github.com/mxmehl/ansible-vault-tools/issues/104)) ([fba8e76](https://github.com/mxmehl/ansible-vault-tools/commit/fba8e76c1b33fe6e04f342e024bce983931ee195))
+* **deps:** update astral-sh/setup-uv action to v10.4.1 ([#101](https://github.com/mxmehl/ansible-vault-tools/issues/101)) ([f0dca47](https://github.com/mxmehl/ansible-vault-tools/commit/f0dca4780a7f6502cf4cb543b417fd3fce3a9945))
+* **deps:** update astral-sh/setup-uv action to v10.4.2 ([#103](https://github.com/mxmehl/ansible-vault-tools/issues/103)) ([6501786](https://github.com/mxmehl/ansible-vault-tools/commit/65017868fe2ee21471cf5f9796076c48ec1c3c59))
+* **deps:** update googleapis/release-please-action action to v5.0.1 ([#105](https://github.com/mxmehl/ansible-vault-tools/issues/105)) ([97adfea](https://github.com/mxmehl/ansible-vault-tools/commit/97adfea4e8290cdc0702573f82acf3b56b716a2b))
+
 ## [0.3.0](https://github.com/mxmehl/ansible-vault-tools/compare/v0.2.7...v0.3.0) (2026-11-30)
 
 
